@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Bitcoin Wallet Studio — Standalone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+<style>
+:root{color-scheme:dark;--bg:#0B0F17;--surface:#121824;--surface-2:#182030;--line:#222D3F;--line-2:#2D3B4E;--text:#F8FAFC;--muted:#94A3B8;--dim:#64748B;--amber:#F7931A;--amber-soft:#FDE68A;--green:#4ADE80;--yellow:#FBBF24;--red:#FCA5A5;--danger:#DC2626}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:15px/1.5 "Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.mono,.tabular{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--amber);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer;border:0;border-radius:8px;min-height:40px;padding:8px 16px;font-size:13px;font-weight:600;transition:background-color .15s,border-color .15s,color .15s;white-space:nowrap}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:10px 14px;font-size:13px;font-family:"JetBrains Mono",ui-monospace,monospace}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber)}
+textarea{min-height:76px;resize:vertical}
+.hidden{display:none!important}
+.topbar{border-bottom:1px solid var(--line);background:var(--surface)}
+.topbar-inner{max-width:1120px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--text);white-space:nowrap;flex-shrink:0}
+.nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nav button{background:transparent;color:var(--muted);padding:8px 14px;min-height:38px}
+.nav button:hover{color:var(--text);background:var(--surface-2)}
+.nav button.active{color:var(--amber-soft);background:rgba(247,147,26,.14);border:1px solid rgba(247,147,26,.4)}
+.btn-primary{background:var(--amber);color:#0B0F17;font-weight:700}.btn-primary:hover{background:#FFA233}
+.btn-secondary{background:var(--surface-2);color:#E2E8F0;border:1px solid var(--line-2)}.btn-secondary:hover{background:#222D42}
+.btn-danger{background:rgba(127,29,29,.45);color:var(--red);border:1px solid #7F1D1D}.btn-danger:hover{background:rgba(127,29,29,.75)}
+.btn-sm{min-height:34px;padding:6px 12px;font-size:12px}
+.wrap{max-width:1120px;margin:auto;padding:20px 20px 48px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px}
+.seg button{background:transparent;color:var(--muted);min-height:34px;padding:6px 12px;font-size:12px;border-radius:6px}
+.seg button.active{background:var(--amber);color:#0B0F17;font-weight:700}
+.notice{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 16px;font-size:13px;color:#CBD5E1;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.notice.testnet{border-color:rgba(247,147,26,.45);background:rgba(247,147,26,.08);color:var(--amber-soft)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:20px}
+.card-flush{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:20px;overflow:hidden}
+.card-head{padding:18px 24px;border-bottom:1px solid #1E293B;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h2{margin:0;font-size:18px;font-weight:600;color:var(--text)}
+h3{margin:0;font-size:16px;font-weight:600;color:var(--text)}
+.sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.kpi{background:var(--surface);padding:18px 20px}
+.kpi .k{font-size:12px;color:var(--muted);font-weight:500}
+.kpi .v{margin-top:6px;font-size:19px;font-weight:600;color:var(--text)}
+.kpi .s{margin-top:4px;font-size:12px;color:var(--dim)}
+.list-row{padding:16px 24px;border-top:1px solid #1E293B;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.list-row:first-child{border-top:0}
+.list-row:hover{background:#161E2E}
+.meta{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.addr-val{margin-top:6px;font-size:13px;color:#E2E8F0;word-break:break-all;user-select:all}
+.links{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.links button{background:none;padding:0;min-height:auto;color:#CBD5E1;font-weight:500}.links button:hover{color:var(--amber)}
+.grid-2{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:start}
+.field-group{margin-top:16px}
+.field-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:500;color:#CBD5E1;margin-bottom:6px}
+.qr-box{background:var(--bg);border:1px solid #1E293B;border-radius:12px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.qr-pad{background:#fff;padding:12px;border-radius:10px}.qr-pad canvas{display:block;max-width:100%;height:auto!important}
+.tier-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tier{background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;text-align:left;min-height:52px;color:#CBD5E1}
+.tier.active{border-color:var(--amber);background:rgba(247,147,26,.14);color:var(--amber-soft)}
+.tier .t-name{font-size:12px;font-weight:600}.tier .t-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.status-bar{margin-top:14px;padding-top:12px;border-top:1px solid #1E293B;font-size:13px;color:var(--muted)}
+.ok{color:var(--green)}.err{color:var(--red)}.warn{color:var(--yellow)}
+.alert{border-radius:8px;padding:12px 14px;font-size:13px;margin-top:14px}
+.alert-err{border:1px solid #7F1D1D;background:rgba(69,10,10,.55);color:var(--red)}
+.alert-ok{border:1px solid #166534;background:rgba(5,46,22,.55);color:var(--green)}
+.modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{width:100%;max-width:520px;background:var(--surface);border:1px solid #263244;border-radius:12px;padding:24px}
+.kv-list{border:1px solid #263244;background:var(--bg);border-radius:8px;overflow:hidden;margin-top:14px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:10px 14px;border-top:1px solid #1E293B;font-size:13px}.kv:first-child{border-top:0}
+.foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.65}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-2{grid-template-columns:1fr}.tier-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.wrap{padding:14px 12px 36px}.card,.card-head,.list-row{padding:16px}.topbar-inner{padding:12px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">Bitcoin Wallet Studio</div>
+    <nav class="nav" aria-label="Primary">
+      <button type="button" id="tabWallet" class="active">Wallet</button>
+      <button type="button" id="tabReceive">Receive</button>
+      <button type="button" id="tabSend">Send</button>
+      <button type="button" id="tabHistory">History</button>
+    </nav>
+    <button type="button" id="exitBtn" class="btn-danger btn-sm">Exit &amp; Wipe</button>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div class="toolbar">
+    <div class="row">
+      <span style="font-size:13px;color:var(--muted);font-weight:500">Network</span>
+      <div class="seg" role="group" aria-label="Bitcoin network">
+        <button type="button" id="netMainnet" class="active">Mainnet</button>
+        <button type="button" id="netTestnet3">Testnet3</button>
+        <button type="button" id="netTestnet4">Testnet4</button>
+      </div>
+    </div>
+    <div class="meta">
+      <span id="networkLabel">Bitcoin Mainnet</span>
+      <span>·</span>
+      <span>Zero Storage · Zero Cookies · Client-Side Signing</span>
+    </div>
+  </div>
+
+  <div id="networkBanner" class="notice">
+    <span id="bannerText">Mainnet active. Keys stay only in page memory. Never enter high-value keys on an untrusted machine.</span>
+    <a id="faucetLink" class="hidden" target="_blank" rel="noopener noreferrer">Open Testnet Faucet ↗</a>
+  </div>
+
+  <section id="walletPanel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+        <div>
+          <h2 id="walletTitle">Create or Import Key</h2>
+          <p class="sub" id="walletSub">Generate a random 256-bit key or import a compressed WIF or 64-character HEX key.</p>
+        </div>
+        <div class="row">
+          <button type="button" id="generateBtn" class="btn-primary">Generate Wallet</button>
+          <button type="button" id="toggleImportBtn" class="btn-secondary">Import Key</button>
+          <button type="button" id="refreshBtn" class="btn-secondary hidden">Refresh</button>
+          <button type="button" id="lockBtn" class="btn-danger hidden">Lock Wallet</button>
+        </div>
+      </div>
+
+      <form id="importBox" class="hidden" style="margin-top:18px;padding-top:18px;border-top:1px solid #1E293B">
+        <label for="privateInput" style="display:block;font-size:13px;font-weight:500;color:#CBD5E1;margin-bottom:8px" id="importLabel">Private key (compressed WIF or 64-character HEX)</label>
+        <textarea id="privateInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste compressed WIF or 64-char HEX private key..."></textarea>
+        <div class="row" style="margin-top:10px">
+          <button type="submit" class="btn-primary">Load Private Key</button>
+          <button type="button" id="cancelImportBtn" class="btn-secondary">Cancel</button>
+        </div>
+      </form>
+      <div id="walletStatus" class="status-bar hidden" aria-live="polite"></div>
+    </div>
+
+    <div id="walletActive" class="hidden">
+      <div class="kpis">
+        <div class="kpi"><div class="k">Total Balance</div><div class="v mono tabular" id="kpiTotal">0.00000000 BTC</div><div class="s mono tabular" id="kpiTotalSats">0 sats</div></div>
+        <div class="kpi"><div class="k">Confirmed</div><div class="v mono tabular ok" id="kpiConf">0.00000000 BTC</div><div class="s mono tabular" id="kpiConfSats">0 sats</div></div>
+        <div class="kpi"><div class="k">Unconfirmed</div><div class="v mono tabular" id="kpiUnconf">0.00000000 BTC</div><div class="s mono tabular" id="kpiUnconfSats">0 sats</div></div>
+        <div class="kpi"><div class="k">Transactions</div><div class="v mono tabular" id="kpiTxs">0</div><div class="s">Across 4 address formats</div></div>
+      </div>
+
+      <div class="card-flush">
+        <div class="card-head">
+          <div><h3>Derived Addresses &amp; Balances</h3><p class="sub">Single private key mapped across standard Bitcoin script types</p></div>
+        </div>
+        <div id="addressList"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div><h3>Private Key Backup</h3><p class="sub">Keep hidden unless backing up offline.</p></div>
+          <div class="row">
+            <button type="button" id="toggleSecretBtn" class="btn-secondary btn-sm">Reveal Keys</button>
+            <button type="button" id="copyWifBtn" class="btn-secondary btn-sm">Copy WIF</button>
+            <button type="button" id="copyHexBtn" class="btn-secondary btn-sm">Copy HEX</button>
+          </div>
+        </div>
+        <div id="secretBox" class="hidden" style="margin-top:16px;padding-top:16px;border-top:1px solid #1E293B;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+          <div><div class="sub" style="margin-bottom:6px" id="wifLabel">Compressed WIF</div><div id="wifVal" class="mono" style="background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:12px;font-size:12px;color:var(--amber-soft);word-break:break-all;user-select:all"></div></div>
+          <div><div class="sub" style="margin-bottom:6px">Raw 256-bit HEX</div><div id="hexVal" class="mono" style="background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:12px;font-size:12px;color:var(--amber-soft);word-break:break-all;user-select:all"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="receivePanel" class="hidden">
+    <div id="receiveEmpty" class="card" style="text-align:center;padding:36px 20px">
+      <h3>No Active Wallet</h3>
+      <p class="sub" style="margin:8px auto 16px;max-width:440px">Generate a new wallet or import an existing key first to display receiving addresses and QR codes.</p>
+      <button type="button" class="btn-primary" id="receiveGoWallet">Go to Wallet</button>
+    </div>
+    <div id="receiveActive" class="card hidden">
+      <div class="grid-2">
+        <div>
+          <h2>Receive <span id="receiveUnit">BTC</span></h2>
+          <p class="sub">Share only the public address or payment QR code.</p>
+          <div class="field-group">
+            <div class="field-label"><span>Address format</span></div>
+            <div class="tier-grid" id="receiveFormatBtns"></div>
+          </div>
+          <div class="field-group">
+            <div class="field-label"><span id="receiveAddrLabel">Receiving address</span></div>
+            <div id="receiveAddrBox" class="mono" style="background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:12px;font-size:13px;word-break:break-all;user-select:all"></div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="receiveAmount"><span>Requested amount (optional BIP21 QR)</span></label>
+            <input id="receiveAmount" inputmode="decimal" placeholder="0.00100000">
+            <div id="receiveAmountErr" class="err" style="font-size:12px;margin-top:6px"></div>
+          </div>
+          <div class="row" style="margin-top:16px">
+            <button type="button" id="copyReceiveAddr" class="btn-primary">Copy Address</button>
+            <button type="button" id="copyReceiveUri" class="btn-secondary hidden">Copy Payment URI</button>
+          </div>
+        </div>
+        <div class="qr-box">
+          <div class="qr-pad" id="qrWrap"><canvas id="qrCanvas"></canvas></div>
+          <div id="qrCaption" class="sub" style="margin-top:10px;text-align:center"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sendPanel" class="hidden">
+    <div id="sendEmpty" class="card" style="text-align:center;padding:36px 20px">
+      <h3>No Active Wallet</h3>
+      <p class="sub" style="margin:8px auto 16px;max-width:440px">Generate or import a private key first to build, sign, and broadcast transactions.</p>
+      <button type="button" class="btn-primary" id="sendGoWallet">Go to Wallet</button>
+    </div>
+    <div id="sendActive" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid #1E293B">
+        <div><h2>Send <span id="sendUnit">BTC</span></h2><p class="sub">Signed locally with BIP125 RBF enabled. Only the signed raw transaction is broadcast.</p></div>
+        <button type="button" id="refreshFeesBtn" class="btn-secondary btn-sm">Refresh Fees</button>
+      </div>
+      <form id="sendForm">
+        <div class="field-group">
+          <div class="field-label"><label for="sendFrom">Spend from address</label><span class="mono tabular" style="font-size:12px;color:var(--muted)" id="spendableLabel">Spendable: 0.00000000 BTC</span></div>
+          <select id="sendFrom"></select>
+          <div id="sendFromAddr" class="mono" style="font-size:12px;color:var(--dim);margin-top:6px;word-break:break-all"></div>
+        </div>
+        <div class="field-group">
+          <div class="field-label"><label for="sendTo">Recipient address</label><span id="recipientCheck" style="font-size:12px"></span></div>
+          <input id="sendTo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="bc1q... / bc1p... / 3... / 1...">
+        </div>
+        <div class="field-group">
+          <div class="field-label"><label for="sendAmount">Amount</label><button type="button" id="sendMaxBtn" class="btn-secondary btn-sm">Send Max</button></div>
+          <input id="sendAmount" inputmode="decimal" placeholder="0.00050000">
+        </div>
+        <div class="field-group">
+          <div class="field-label"><span>Network fee rate</span><span class="mono tabular" style="font-size:12px;color:var(--muted)" id="targetFeeLabel"></span></div>
+          <div class="tier-grid" id="feeTierBtns"></div>
+          <input id="customFeeInput" class="hidden" style="margin-top:8px" inputmode="decimal" placeholder="Enter custom sat/vB (e.g. 4.5)">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:16px;font-size:13px;color:#CBD5E1;cursor:pointer">
+          <input type="checkbox" id="includeUnconfirmed" style="width:16px;height:16px;accent-color:var(--amber)">
+          <span>Include unconfirmed UTXOs (uncheck to spend only confirmed outputs)</span>
+        </label>
+        <div id="sendErr" class="alert alert-err hidden"></div>
+        <div id="sendSuccess" class="alert alert-ok hidden"></div>
+        <div style="margin-top:18px"><button type="submit" id="reviewSendBtn" class="btn-primary">Review &amp; Sign Transaction</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="historyPanel" class="hidden">
+    <div id="historyEmpty" class="card" style="text-align:center;padding:36px 20px">
+      <h3>No Active Wallet</h3>
+      <p class="sub" style="margin:8px auto 16px;max-width:440px">Generate or import a private key to view recent confirmed and mempool transactions.</p>
+      <button type="button" class="btn-primary" id="historyGoWallet">Go to Wallet</button>
+    </div>
+    <div id="historyActive" class="card-flush hidden">
+      <div class="card-head">
+        <div><h2>Transaction History</h2><p class="sub">Queried live from public blockchain API without local caching.</p></div>
+        <button type="button" id="refreshHistoryBtn" class="btn-secondary btn-sm">Refresh</button>
+      </div>
+      <div style="padding:12px 24px;border-bottom:1px solid #1E293B;display:flex;gap:6px;flex-wrap:wrap" id="historyFilterBtns"></div>
+      <div id="historyList"></div>
+      <div id="historyMoreWrap" class="hidden" style="padding:14px 24px;border-top:1px solid #1E293B;text-align:center">
+        <button type="button" id="loadMoreHistoryBtn" class="btn-secondary btn-sm">Load Older Transactions</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <strong>Zero-persistence privacy:</strong> This standalone HTML file writes nothing to cookies, localStorage, sessionStorage, IndexedDB, or Cache Storage. Public address balance/history queries are sent to mempool.space (or blockstream.info fallback) with no credentials or referrer headers. Signed transactions are signed purely in your browser before broadcast.
+  </footer>
+</main>
+
+<div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <p id="modalDesc" class="sub" style="margin-top:6px"></p>
+    <div id="modalBody"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:20px">
+      <button type="button" id="modalCancel" class="btn-secondary">Cancel</button>
+      <button type="button" id="modalConfirm" class="btn-primary">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as btc from 'https://esm.sh/@scure/btc-signer@2.4.1';
+import { pubECDSA, pubSchnorr, randomPrivateKeyBytes } from 'https://esm.sh/@scure/btc-signer@2.4.1/utils.js';
+import { hex } from 'https://esm.sh/@scure/base@2.0.0';
+import QRCode from 'https://esm.sh/qrcode@1.5.4';
+
+const NETWORKS = {
+  mainnet: { id:'mainnet', name:'Bitcoin Mainnet', shortName:'Mainnet', unit:'BTC', isTestnet:false, btcNetwork:btc.NETWORK, apiBases:['https://mempool.space/api','https://blockstream.info/api'], explorerTx:'https://mempool.space/tx/', explorerAddr:'https://mempool.space/address/', wifHint:'K or L' },
+  testnet3: { id:'testnet3', name:'Bitcoin Testnet3', shortName:'Testnet3', unit:'tBTC', isTestnet:true, btcNetwork:btc.TEST_NETWORK, apiBases:['https://mempool.space/testnet/api','https://blockstream.info/testnet/api'], explorerTx:'https://mempool.space/testnet/tx/', explorerAddr:'https://mempool.space/testnet/address/', wifHint:'c', faucet:'https://bitcoinfaucet.uo1.net/' },
+  testnet4: { id:'testnet4', name:'Bitcoin Testnet4', shortName:'Testnet4', unit:'tBTC', isTestnet:true, btcNetwork:btc.TEST_NETWORK, apiBases:['https://mempool.space/testnet4/api'], explorerTx:'https://mempool.space/testnet4/tx/', explorerAddr:'https://mempool.space/testnet4/address/', wifHint:'c', faucet:'https://mempool.space/testnet4/faucet' }
+};
+const ADDR_META = {
+  segwit: { label:'Native SegWit', script:'P2WPKH', desc:'Lowest standard fees and broad compatibility.' },
+  taproot: { label:'Taproot', script:'P2TR', desc:'BIP341 Schnorr key-path address.' },
+  nested: { label:'Nested SegWit', script:'P2SH-P2WPKH', desc:'Wrapped SegWit for legacy senders.' },
+  legacy: { label:'Legacy', script:'P2PKH', desc:'Original Pay-to-PubKey-Hash format.' }
+};
+const ADDR_TYPES = ['segwit','taproot','nested','legacy'];
+const DUST = 546n;
+const RBF_SEQ = 0xfffffffd;
+const SECP_N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+const $ = id => document.getElementById(id);
+
+let secret = null;
+let networkId = 'mainnet';
+let activeTab = 'wallet';
+let addresses = null;
+let balances = {};
+let balanceErrors = {};
+let historyItems = [];
+let historyCursors = {};
+let receiveType = 'segwit';
+let sendFromType = 'segwit';
+let sendMax = false;
+let feeTier = 'standard';
+let recFees = { fastestFee:5, halfHourFee:3, hourFee:2, economyFee:1, minimumFee:1 };
+let historyFilter = 'all';
+let secretVisible = false;
+let busy = false;
+let modalHandler = null;
+
+function fmtBtc(sats) {
+  const neg = sats < 0n, abs = neg ? -sats : sats;
+  return (neg ? '-' : '') + (abs / 100000000n) + '.' + (abs % 100000000n).toString().padStart(8, '0');
+}
+function fmtSats(sats) { return sats.toLocaleString('en-US'); }
+function parseBtc(str) {
+  const s = str.trim();
+  if (!s) throw Error('Enter an amount in BTC.');
+  const n = s.startsWith('.') ? '0' + s : s;
+  if (!/^(?:0|[1-9]\d*)(?:\.\d{1,8})?$/.test(n)) throw Error('Enter a valid amount with up to 8 decimal places.');
+  const [w, f = ''] = n.split('.');
+  const sats = BigInt(w) * 100000000n + BigInt((f + '00000000').slice(0, 8));
+  if (sats > 2100000000000000n) throw Error('Amount exceeds maximum Bitcoin supply.');
+  return sats;
+}
+function validateScalar(bytes) {
+  if (bytes.length !== 32) throw Error('Private key must be 32 bytes.');
+  const v = BigInt('0x' + hex.encode(bytes));
+  if (v < 1n || v >= SECP_N) throw Error('Private key is outside secp256k1 range.');
+  pubECDSA(bytes, true); pubSchnorr(bytes);
+}
+function parseKey(raw) {
+  const v = raw.trim();
+  if (!v) throw Error('Paste a compressed WIF or 64-character HEX private key.');
+  if (/^[0-9a-fA-F]{64}$/.test(v)) { const b = hex.decode(v.toLowerCase()); validateScalar(b); return b; }
+  const net = NETWORKS[networkId], other = net.isTestnet ? NETWORKS.mainnet : NETWORKS.testnet3;
+  try { const k = btc.WIF(net.btcNetwork).decode(v); validateScalar(k); return k; }
+  catch (e) {
+    if (e.message?.includes('Wrong WIF length')) throw Error('Uncompressed WIF keys (5/9) are not supported. Use compressed WIF or 64-char HEX.');
+    if (e.message?.includes('Wrong WIF prefix')) {
+      try { btc.WIF(other.btcNetwork).decode(v); throw Error(net.isTestnet ? 'This WIF belongs to Mainnet (K/L). Switch to Mainnet to import.' : 'This WIF belongs to Testnet (c). Switch to Testnet3 or Testnet4 to import.'); }
+      catch (e2) { if (e2.message?.includes('belongs to')) throw e2; }
+    }
+    throw Error(`Invalid key. Use compressed ${net.shortName} WIF (${net.wifHint}) or 64 HEX characters.`);
+  }
+}
+function deriveAll(k) {
+  const n = NETWORKS[networkId].btcNetwork, pub = pubECDSA(k, true), xonly = pubSchnorr(k);
+  return {
+    segwit: btc.p2wpkh(pub, n).address,
+    taproot: btc.p2tr(xonly, undefined, n).address,
+    nested: btc.p2sh(btc.p2wpkh(pub, n), n).address,
+    legacy: btc.p2pkh(pub, n).address
+  };
+}
+function validateRecipient(addr) {
+  const t = addr.trim();
+  if (!t) return { valid:false };
+  const net = NETWORKS[networkId], other = net.isTestnet ? NETWORKS.mainnet : NETWORKS.testnet3;
+  try { const d = btc.Address(net.btcNetwork).decode(t); return { valid:true, type:d.type.toUpperCase() }; }
+  catch {
+    try { btc.Address(other.btcNetwork).decode(t); return { valid:false, error: net.isTestnet ? 'Mainnet address cannot be used on Testnet.' : 'Testnet address cannot be used on Mainnet.' }; }
+    catch { return { valid:false, error:`Invalid ${net.shortName} address or checksum.` }; }
+  }
+}
+async function fetchTimeout(url, opts = {}, ms = 15000) {
+  const c = new AbortController(), id = setTimeout(() => c.abort(), ms);
+  try { return await fetch(url, { ...opts, cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', signal:c.signal }); }
+  finally { clearTimeout(id); }
+}
+async function api(path, opts = {}) {
+  const bases = NETWORKS[networkId].apiBases;
+  let last = null;
+  for (const b of bases) {
+    try {
+      const r = await fetchTimeout(b + path, opts), txt = await r.text();
+      if (!r.ok) throw Error(`HTTP ${r.status}${txt ? ': ' + txt.slice(0,160) : ''}`);
+      return txt;
+    } catch (e) { last = e; }
+  }
+  throw Error(`Provider error (${NETWORKS[networkId].shortName}): ${last?.message || 'Request failed'}`);
+}
+async function fetchFees() {
+  const bases = NETWORKS[networkId].apiBases;
+  try {
+    const r = await fetchTimeout(bases[0] + '/v1/fees/recommended');
+    if (r.ok) { const d = await r.json(); recFees = { fastestFee:Math.max(1,+d.fastestFee||1), halfHourFee:Math.max(1,+d.halfHourFee||+d.fastestFee||1), hourFee:Math.max(1,+d.hourFee||1), economyFee:Math.max(1,+d.economyFee||1), minimumFee:1 }; renderFeeTiers(); return; }
+  } catch {}
+  for (const b of bases) {
+    try {
+      const r = await fetchTimeout(b + '/fee-estimates');
+      if (r.ok) { const e = await r.json(); recFees = { fastestFee:Math.max(1,Math.ceil(e['2']||2)), halfHourFee:Math.max(1,Math.ceil(e['3']||e['6']||2)), hourFee:Math.max(1,Math.ceil(e['6']||2)), economyFee:Math.max(1,Math.ceil(e['12']||1)), minimumFee:1 }; renderFeeTiers(); return; }
+    } catch {}
+  }
+  renderFeeTiers();
+}
+function setWalletStatus(msg, cls = '') {
+  const el = $('walletStatus');
+  if (!msg) { el.classList.add('hidden'); return; }
+  el.textContent = msg; el.className = 'status-bar ' + cls;
+}
+function openModal({ title, desc, bodyNode, confirmText, danger = false, onConfirm }) {
+  $('modalTitle').textContent = title;
+  $('modalDesc').textContent = desc || '';
+  const body = $('modalBody'); body.replaceChildren(); if (bodyNode) body.append(bodyNode);
+  const btn = $('modalConfirm'); btn.textContent = confirmText || 'Confirm';
+  btn.className = danger ? 'btn-danger' : 'btn-primary'; btn.disabled = false;
+  modalHandler = onConfirm;
+  $('modalBackdrop').classList.remove('hidden');
+}
+function closeModal() { $('modalBackdrop').classList.add('hidden'); modalHandler = null; }
+$('modalCancel').addEventListener('click', closeModal);
+$('modalConfirm').addEventListener('click', async () => { if (modalHandler) await modalHandler(); });
+
+function renderNetwork() {
+  const net = NETWORKS[networkId];
+  $('netMainnet').classList.toggle('active', networkId === 'mainnet');
+  $('netTestnet3').classList.toggle('active', networkId === 'testnet3');
+  $('netTestnet4').classList.toggle('active', networkId === 'testnet4');
+  $('networkLabel').textContent = net.name;
+  $('importLabel').textContent = `Private key (${net.shortName} compressed WIF starting with ${net.wifHint}, or 64-character HEX)`;
+  $('wifLabel').textContent = `Compressed WIF (${net.shortName})`;
+  $('receiveUnit').textContent = net.unit; $('sendUnit').textContent = net.unit;
+  $('sendTo').placeholder = net.isTestnet ? 'tb1q... / tb1p... / 2... / m...' : 'bc1q... / bc1p... / 3... / 1...';
+  const banner = $('networkBanner'), fLink = $('faucetLink');
+  if (net.isTestnet) {
+    banner.className = 'notice testnet';
+    $('bannerText').textContent = `${net.name} active. Testnet coins have no real-world value and are safe for testing.`;
+    fLink.href = net.faucet; fLink.classList.remove('hidden');
+  } else {
+    banner.className = 'notice';
+    $('bannerText').textContent = 'Bitcoin Mainnet active. Keys stay only in page memory. Verify every transaction carefully.';
+    fLink.classList.add('hidden');
+  }
+}
+
+function renderWallet() {
+  const has = Boolean(secret && addresses), net = NETWORKS[networkId];
+  $('walletActive').classList.toggle('hidden', !has);
+  $('refreshBtn').classList.toggle('hidden', !has);
+  $('lockBtn').classList.toggle('hidden', !has);
+  $('receiveEmpty').classList.toggle('hidden', has);
+  $('receiveActive').classList.toggle('hidden', !has);
+  $('sendEmpty').classList.toggle('hidden', has);
+  $('sendActive').classList.toggle('hidden', !has);
+  $('historyEmpty').classList.toggle('hidden', has);
+  $('historyActive').classList.toggle('hidden', !has);
+  $('walletTitle').textContent = has ? 'Active Wallet Session' : 'Create or Import Key';
+  $('walletSub').textContent = has ? `Key stays strictly in page memory. Addresses derived for ${net.name}.` : `Generate a random 256-bit key or import a compressed ${net.shortName} WIF (${net.wifHint}) or 64-character HEX key.`;
+  if (!has) { secretVisible = false; $('secretBox').classList.add('hidden'); return; }
+
+  let conf = 0n, unconf = 0n, txs = 0;
+  for (const t of ADDR_TYPES) { if (balances[t]) { conf += balances[t].confirmed; unconf += balances[t].unconfirmed; txs += balances[t].txCount; } }
+  const tot = conf + unconf;
+  $('kpiTotal').textContent = `${fmtBtc(tot)} ${net.unit}`; $('kpiTotalSats').textContent = `${fmtSats(tot)} sats`;
+  $('kpiConf').textContent = `${fmtBtc(conf)} ${net.unit}`; $('kpiConfSats').textContent = `${fmtSats(conf)} sats`;
+  $('kpiUnconf').textContent = `${fmtBtc(unconf)} ${net.unit}`;
+  $('kpiUnconf').className = 'v mono tabular ' + (unconf !== 0n ? 'warn' : '');
+  $('kpiUnconfSats').textContent = `${fmtSats(unconf)} sats`;
+  $('kpiTxs').textContent = String(txs);
+
+  const list = $('addressList'); list.replaceChildren();
+  for (const t of ADDR_TYPES) {
+    const m = ADDR_META[t], addr = addresses[t], b = balances[t], err = balanceErrors[t];
+    const row = document.createElement('div'); row.className = 'list-row';
+    const left = document.createElement('div'); left.style.cssText = 'min-width:0;flex:1';
+    const meta = document.createElement('div'); meta.className = 'meta';
+    meta.innerHTML = `<strong style="color:#F1F5F9">${m.label}</strong><span>·</span><span class="mono" style="color:var(--amber)">${m.script}</span><span>·</span><span>${m.desc}</span>`;
+    const av = document.createElement('div'); av.className = 'addr-val mono'; av.textContent = addr;
+    const links = document.createElement('div'); links.className = 'links';
+    const cBtn = document.createElement('button'); cBtn.type = 'button'; cBtn.textContent = 'Copy';
+    cBtn.onclick = async () => { try { await navigator.clipboard.writeText(addr); cBtn.textContent = 'Copied'; setTimeout(() => cBtn.textContent = 'Copy', 1800); } catch {} };
+    const rBtn = document.createElement('button'); rBtn.type = 'button'; rBtn.textContent = 'Receive QR';
+    rBtn.onclick = () => { receiveType = t; activateTab('receive'); };
+    const sBtn = document.createElement('button'); sBtn.type = 'button'; sBtn.textContent = 'Spend';
+    sBtn.onclick = () => { sendFromType = t; sendMax = false; activateTab('send'); };
+    const ex = document.createElement('a'); ex.href = net.explorerAddr + addr; ex.target = '_blank'; ex.rel = 'noopener noreferrer'; ex.textContent = 'Explorer ↗'; ex.style.color = 'var(--muted)';
+    links.append(cBtn, rBtn, sBtn, ex); left.append(meta, av, links);
+
+    const right = document.createElement('div'); right.style.textAlign = 'right';
+    if (err) { right.className = 'err'; right.style.fontSize = '12px'; right.textContent = err; }
+    else if (b) {
+      const top = document.createElement('div'); top.className = 'mono tabular'; top.style.cssText = 'font-size:15px;font-weight:600'; top.textContent = `${fmtBtc(b.total)} ${net.unit}`;
+      const sub = document.createElement('div'); sub.className = 'mono tabular'; sub.style.cssText = 'font-size:12px;color:var(--muted);margin-top:2px';
+      sub.textContent = `${fmtSats(b.confirmed)} confirmed${b.unconfirmed !== 0n ? ` · ${b.unconfirmed > 0n ? '+' : ''}${fmtSats(b.unconfirmed)} pending` : ''} · ${b.txCount} tx`;
+      right.append(top, sub);
+    } else { right.style.cssText = 'font-size:13px;color:var(--dim)'; right.textContent = 'Loading...'; }
+    row.append(left, right); list.append(row);
+  }
+  if (secretVisible) {
+    $('wifVal').textContent = btc.WIF(net.btcNetwork).encode(secret);
+    $('hexVal').textContent = hex.encode(secret);
+  }
+}
+
+async function syncAll() {
+  if (!addresses) return;
+  balanceErrors = {}; historyItems = []; historyCursors = {};
+  setWalletStatus(`Syncing balances and history on ${NETWORKS[networkId].name}...`);
+  await Promise.all(ADDR_TYPES.map(async t => {
+    const addr = addresses[t];
+    try {
+      const d = JSON.parse(await api('/address/' + encodeURIComponent(addr)));
+      const conf = BigInt(d.chain_stats?.funded_txo_sum ?? 0) - BigInt(d.chain_stats?.spent_txo_sum ?? 0);
+      const unconf = BigInt(d.mempool_stats?.funded_txo_sum ?? 0) - BigInt(d.mempool_stats?.spent_txo_sum ?? 0);
+      balances[t] = { confirmed:conf, unconfirmed:unconf, total:conf+unconf, txCount:Number(d.chain_stats?.tx_count ?? 0) + Number(d.mempool_stats?.tx_count ?? 0) };
+    } catch (e) { balanceErrors[t] = e.message; }
+    try {
+      const txs = JSON.parse(await api('/address/' + encodeURIComponent(addr) + '/txs'));
+      for (const tx of txs) historyItems.push({ tx, type:t, address:addr });
+      if (txs.length >= 25) {
+        const confs = txs.filter(x => x.status?.confirmed);
+        if (confs.length) historyCursors[t] = confs[confs.length - 1].txid;
+      }
+    } catch {}
+  }));
+  renderWallet(); renderSendOptions(); renderHistory();
+  setWalletStatus(`Synced with ${NETWORKS[networkId].name}.`, 'ok');
+}
+
+function renderReceive() {
+  if (!addresses) return;
+  const net = NETWORKS[networkId], addr = addresses[receiveType];
+  const host = $('receiveFormatBtns'); host.replaceChildren();
+  for (const t of ADDR_TYPES) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tier' + (t === receiveType ? ' active' : '');
+    b.innerHTML = `<div class="t-name">${ADDR_META[t].label}</div><div class="t-sub mono">${ADDR_META[t].script}</div>`;
+    b.onclick = () => { receiveType = t; renderReceive(); };
+    host.append(b);
+  }
+  $('receiveAddrLabel').textContent = `${ADDR_META[receiveType].label} Address · ${net.name}`;
+  $('receiveAddrBox').textContent = addr;
+  const amtRaw = $('receiveAmount').value.trim();
+  let uri = addr, err = '';
+  if (amtRaw) {
+    try {
+      const s = parseBtc(amtRaw);
+      if (s <= 0n) err = 'Amount must be greater than zero.';
+      else uri = `bitcoin:${addr}?amount=${amtRaw.startsWith('.') ? '0' + amtRaw : amtRaw}`;
+    } catch (e) { err = e.message; }
+  }
+  $('receiveAmountErr').textContent = err;
+  $('copyReceiveUri').classList.toggle('hidden', !amtRaw || Boolean(err));
+  $('copyReceiveUri').onclick = async () => { try { await navigator.clipboard.writeText(uri); $('copyReceiveUri').textContent = 'URI Copied'; setTimeout(() => $('copyReceiveUri').textContent = 'Copy Payment URI', 1800); } catch {} };
+  $('copyReceiveAddr').onclick = async () => { try { await navigator.clipboard.writeText(addr); $('copyReceiveAddr').textContent = 'Address Copied'; setTimeout(() => $('copyReceiveAddr').textContent = 'Copy Address', 1800); } catch {} };
+  $('qrCaption').textContent = amtRaw && !err ? `BIP21 QR · ${amtRaw} ${net.unit}` : `${ADDR_META[receiveType].label} · ${net.shortName}`;
+  QRCode.toCanvas($('qrCanvas'), uri, { width:220, margin:2, errorCorrectionLevel:'M', color:{ dark:'#0B0F17', light:'#FFFFFF' } }).catch(() => {});
+}
+
+function renderSendOptions() {
+  if (!addresses) return;
+  const net = NETWORKS[networkId], sel = $('sendFrom'), incUnconf = $('includeUnconfirmed').checked;
+  sel.replaceChildren();
+  for (const t of ADDR_TYPES) {
+    const opt = document.createElement('option'); opt.value = t;
+    const b = balances[t], av = b ? (incUnconf ? b.total : b.confirmed) : 0n;
+    opt.textContent = `${ADDR_META[t].label} (${ADDR_META[t].script}) — ${fmtBtc(av)} ${net.unit}`;
+    sel.append(opt);
+  }
+  sel.value = sendFromType;
+  const b = balances[sendFromType], av = b ? (incUnconf ? b.total : b.confirmed) : 0n;
+  $('spendableLabel').textContent = `Spendable: ${fmtBtc(av)} ${net.unit} (${fmtSats(av)} sats)`;
+  $('sendFromAddr').textContent = 'From: ' + addresses[sendFromType];
+  if (sendMax) $('sendAmount').value = `Max (${fmtBtc(av)} ${net.unit} minus fee)`;
+}
+
+function getSelectedFeeRate() {
+  if (feeTier === 'custom') { const n = Number($('customFeeInput').value.trim()); return Number.isFinite(n) && n > 0 ? n : null; }
+  return feeTier === 'fastest' ? recFees.fastestFee : feeTier === 'economy' ? recFees.economyFee : recFees.halfHourFee;
+}
+
+function renderFeeTiers() {
+  const host = $('feeTierBtns'); host.replaceChildren();
+  const tiers = [
+    { id:'fastest', name:'Priority', sub:`${recFees.fastestFee} sat/vB` },
+    { id:'standard', name:'Standard', sub:`${recFees.halfHourFee} sat/vB` },
+    { id:'economy', name:'Economy', sub:`${recFees.economyFee} sat/vB` },
+    { id:'custom', name:'Custom', sub:'Manual sat/vB' }
+  ];
+  for (const t of tiers) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tier' + (feeTier === t.id ? ' active' : '');
+    b.innerHTML = `<div class="t-name">${t.name}</div><div class="t-sub mono tabular">${t.sub}</div>`;
+    b.onclick = () => { feeTier = t.id; $('customFeeInput').classList.toggle('hidden', feeTier !== 'custom'); renderFeeTiers(); };
+    host.append(b);
+  }
+  const rate = getSelectedFeeRate();
+  $('targetFeeLabel').textContent = rate ? `Target: ${rate} sat/vB` : '';
+}
+
+function selectMinimalUtxos(utxos, target, rate, perIn, baseOut) {
+  const oneFee = BigInt(Math.ceil((baseOut + perIn) * rate));
+  const asc = [...utxos].sort((a,b) => a.value - b.value);
+  const single = asc.find(u => BigInt(u.value) >= target + oneFee);
+  if (single) return [single];
+  const desc = [...utxos].sort((a,b) => b.value - a.value), picked = [];
+  let sum = 0n;
+  for (const u of desc) {
+    picked.push(u); sum += BigInt(u.value);
+    if (sum >= target + BigInt(Math.ceil((baseOut + picked.length * perIn) * rate))) return picked;
+  }
+  return picked;
+}
+
+async function prepareAndSign() {
+  if (!secret || !addresses) throw Error('Load a wallet first.');
+  const net = NETWORKS[networkId], to = $('sendTo').value.trim(), chk = validateRecipient(to);
+  if (!chk.valid) throw Error(chk.error || `Invalid ${net.shortName} recipient address.`);
+  const rate = getSelectedFeeRate();
+  if (!rate || rate <= 0 || rate > 5000) throw Error('Enter a valid fee rate between 0.1 and 5000 sat/vB.');
+  const amountSats = sendMax ? 0n : parseBtc($('sendAmount').value);
+  if (!sendMax && amountSats < DUST) throw Error(`Minimum send amount is ${DUST} sats (dust threshold).`);
+
+  const from = addresses[sendFromType], incUnconf = $('includeUnconfirmed').checked;
+  const allUtxos = JSON.parse(await api('/address/' + encodeURIComponent(from) + '/utxo'));
+  const spendable = incUnconf ? allUtxos : allUtxos.filter(u => Boolean(u.status?.confirmed));
+  if (!spendable.length) throw Error('No spendable confirmed UTXOs available.');
+
+  const totalAvail = spendable.reduce((s,u) => s + BigInt(u.value), 0n);
+  if (!sendMax && amountSats > totalAvail) throw Error(`Insufficient balance. Available: ${fmtBtc(totalAvail)} ${net.unit}.`);
+
+  const pub = pubECDSA(secret, true), xonly = pubSchnorr(secret), rawCache = new Map();
+  const build = async (chosen, outAmt, chgAmt) => {
+    const tx = new btc.Transaction();
+    for (const u of chosen) {
+      if (sendFromType === 'segwit') {
+        const p = btc.p2wpkh(pub, net.btcNetwork);
+        tx.addInput({ txid:u.txid, index:u.vout, sequence:RBF_SEQ, witnessUtxo:{ amount:BigInt(u.value), script:p.script } });
+      } else if (sendFromType === 'taproot') {
+        const p = btc.p2tr(xonly, undefined, net.btcNetwork);
+        tx.addInput({ txid:u.txid, index:u.vout, sequence:RBF_SEQ, witnessUtxo:{ amount:BigInt(u.value), script:p.script }, tapInternalKey:p.tapInternalKey });
+      } else if (sendFromType === 'nested') {
+        const p = btc.p2sh(btc.p2wpkh(pub, net.btcNetwork), net.btcNetwork);
+        tx.addInput({ txid:u.txid, index:u.vout, sequence:RBF_SEQ, witnessUtxo:{ amount:BigInt(u.value), script:p.script }, redeemScript:p.redeemScript });
+      } else {
+        let raw = rawCache.get(u.txid);
+        if (!raw) { raw = hex.decode((await api(`/tx/${u.txid}/hex`)).trim()); rawCache.set(u.txid, raw); }
+        tx.addInput({ txid:u.txid, index:u.vout, sequence:RBF_SEQ, nonWitnessUtxo:raw });
+      }
+    }
+    tx.addOutputAddress(to, outAmt, net.btcNetwork);
+    if (chgAmt >= DUST) tx.addOutputAddress(from, chgAmt, net.btcNetwork);
+    tx.sign(secret); tx.finalize();
+    return tx;
+  };
+
+  if (sendMax) {
+    const probe = await build(spendable, totalAvail > DUST ? totalAvail - DUST : totalAvail, 0n);
+    const fee = BigInt(Math.ceil(probe.vsize * rate)), sendAmt = totalAvail - fee;
+    if (sendAmt < DUST) throw Error(`Balance (${fmtSats(totalAvail)} sats) cannot cover fee (${fmtSats(fee)} sats) above dust.`);
+    const finalTx = await build(spendable, sendAmt, 0n);
+    return { tx:finalTx, sendAmt, fee, chg:0n, inputs:spendable.length, to };
+  }
+
+  const perIn = sendFromType === 'legacy' ? 148 : sendFromType === 'nested' ? 91 : sendFromType === 'taproot' ? 58 : 68;
+  let selected = selectMinimalUtxos(spendable, amountSats, rate, perIn, 97);
+  const desc = [...spendable].sort((a,b) => b.value - a.value);
+  while (true) {
+    const sum = selected.reduce((s,u) => s + BigInt(u.value), 0n);
+    const estChg = sum > amountSats + DUST ? sum - amountSats - DUST : 0n;
+    const probe = await build(selected, amountSats, estChg >= DUST ? estChg : 0n);
+    const reqFee = BigInt(Math.ceil(probe.vsize * rate)), rem = sum - amountSats - reqFee;
+    if (rem < 0n) {
+      const used = new Set(selected.map(u => `${u.txid}:${u.vout}`)), next = desc.find(u => !used.has(`${u.txid}:${u.vout}`));
+      if (!next) throw Error(`Insufficient funds for amount + fee (${fmtSats(reqFee)} sats).`);
+      selected = [...selected, next]; continue;
+    }
+    if (rem >= DUST) {
+      const p2 = await build(selected, amountSats, rem), f2 = BigInt(Math.ceil(p2.vsize * rate)), c2 = sum - amountSats - f2;
+      if (c2 < 0n) {
+        const used = new Set(selected.map(u => `${u.txid}:${u.vout}`)), next = desc.find(u => !used.has(`${u.txid}:${u.vout}`));
+        if (!next) throw Error(`Insufficient funds for amount + fee (${fmtSats(f2)} sats).`);
+        selected = [...selected, next]; continue;
+      }
+      if (c2 >= DUST) {
+        const committed = await build(selected, amountSats, c2);
+        return { tx:committed, sendAmt:amountSats, fee:sum - amountSats - c2, chg:c2, inputs:selected.length, to };
+      }
+    }
+    const noChg = await build(selected, amountSats, 0n);
+    return { tx:noChg, sendAmt:amountSats, fee:sum - amountSats, chg:0n, inputs:selected.length, to };
+  }
+}
+
+function renderHistory() {
+  if (!addresses) return;
+  const net = NETWORKS[networkId];
+  const fHost = $('historyFilterBtns'); fHost.replaceChildren();
+  for (const key of ['all', ...ADDR_TYPES]) {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = key === historyFilter ? 'btn-primary btn-sm' : 'btn-secondary btn-sm';
+    b.textContent = key === 'all' ? 'All Formats' : ADDR_META[key].label;
+    b.onclick = () => { historyFilter = key; renderHistory(); };
+    fHost.append(b);
+  }
+  const owned = new Set(historyFilter === 'all' ? Object.values(addresses) : [addresses[historyFilter]]);
+  const filtered = historyFilter === 'all' ? historyItems : historyItems.filter(x => x.type === historyFilter);
+  const map = new Map();
+  for (const it of filtered) {
+    const ex = map.get(it.tx.txid);
+    if (ex) ex.types.add(it.type); else map.set(it.tx.txid, { tx:it.tx, types:new Set([it.type]) });
+  }
+  const rows = [...map.values()].map(({ tx, types }) => {
+    let rec = 0n, snt = 0n;
+    for (const v of (tx.vout || [])) if (owned.has(v.scriptpubkey_address)) rec += BigInt(v.value);
+    for (const i of (tx.vin || [])) if (owned.has(i.prevout?.scriptpubkey_address)) snt += BigInt(i.prevout.value);
+    return { tx, types:[...types], netSats:rec - snt };
+  });
+  rows.sort((a,b) => {
+    const ac = a.tx.status?.confirmed ? 1 : 0, bc = b.tx.status?.confirmed ? 1 : 0;
+    if (ac !== bc) return ac - bc;
+    return (b.tx.status?.block_time ?? Number.MAX_SAFE_INTEGER) - (a.tx.status?.block_time ?? Number.MAX_SAFE_INTEGER);
+  });
+
+  const list = $('historyList'); list.replaceChildren();
+  if (!rows.length) {
+    list.innerHTML = `<div style="padding:28px;text-align:center;color:var(--muted);font-size:14px">No transactions found on ${net.name}.</div>`;
+  } else {
+    for (const r of rows) {
+      const el = document.createElement('div'); el.className = 'list-row';
+      const dir = r.netSats > 0n ? 'Received' : r.netSats < 0n ? 'Sent' : 'Self Transfer';
+      const dirCls = r.netSats > 0n ? 'ok' : r.netSats < 0n ? 'err' : '';
+      const confText = r.tx.status?.confirmed ? `Confirmed${r.tx.status.block_height ? ' · Block ' + r.tx.status.block_height.toLocaleString() : ''}` : 'Unconfirmed (Mempool)';
+      const timeText = r.tx.status?.block_time ? ' · ' + new Date(r.tx.status.block_time * 1000).toLocaleString() : '';
+      const left = document.createElement('div'); left.style.cssText = 'min-width:0;flex:1';
+      left.innerHTML = `<div class="meta"><strong class="${dirCls}">${dir}</strong><span>·</span><span class="${r.tx.status?.confirmed ? '' : 'warn'}">${confText}</span><span>·</span><span>${r.types.map(t=>ADDR_META[t].label).join(', ')}</span><span class="tabular">${timeText}</span></div>`;
+      const txRow = document.createElement('div'); txRow.className = 'links';
+      const code = document.createElement('code'); code.className = 'mono'; code.style.cssText = 'font-size:12px;color:#CBD5E1;word-break:break-all'; code.textContent = r.tx.txid;
+      const a = document.createElement('a'); a.href = net.explorerTx + r.tx.txid; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Explorer ↗';
+      txRow.append(code, a); left.append(txRow);
+      const right = document.createElement('div'); right.style.textAlign = 'right';
+      right.innerHTML = `<div class="mono tabular ${r.netSats > 0n ? 'ok' : ''}" style="font-weight:600;font-size:14px">${r.netSats > 0n ? '+' : ''}${fmtBtc(r.netSats)} ${net.unit}</div>${r.tx.fee !== undefined ? `<div class="mono tabular" style="font-size:12px;color:var(--muted)">Fee ${fmtSats(BigInt(r.tx.fee))} sats</div>` : ''}`;
+      el.append(left, right); list.append(el);
+    }
+  }
+  $('historyMoreWrap').classList.toggle('hidden', Object.keys(historyCursors).length === 0);
+}
+
+function wipeMemory() {
+  if (secret) secret.fill(0);
+  secret = null; addresses = null; balances = {}; balanceErrors = {}; historyItems = []; historyCursors = {};
+  secretVisible = false; sendMax = false;
+  $('privateInput').value = ''; $('sendTo').value = ''; $('sendAmount').value = ''; $('receiveAmount').value = '';
+  $('importBox').classList.add('hidden');
+  renderWallet();
+}
+
+function activateTab(tab) {
+  activeTab = tab;
+  for (const t of ['wallet','receive','send','history']) {
+    $('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    $(t + 'Panel').classList.toggle('hidden', t !== tab);
+  }
+  if (tab === 'receive') renderReceive();
+  if (tab === 'send') { renderSendOptions(); renderFeeTiers(); }
+  if (tab === 'history') renderHistory();
+}
+
+function switchNetwork(id) {
+  if (id === networkId) return;
+  networkId = id;
+  balances = {}; balanceErrors = {}; historyItems = []; historyCursors = {};
+  sendMax = false; $('sendErr').classList.add('hidden'); $('sendSuccess').classList.add('hidden');
+  if (secret) addresses = deriveAll(secret);
+  renderNetwork(); renderWallet(); renderReceive(); renderSendOptions(); renderHistory(); fetchFees();
+  if (secret) syncAll();
+}
+
+$('tabWallet').onclick = () => activateTab('wallet');
+$('tabReceive').onclick = () => activateTab('receive');
+$('tabSend').onclick = () => activateTab('send');
+$('tabHistory').onclick = () => activateTab('history');
+$('receiveGoWallet').onclick = () => activateTab('wallet');
+$('sendGoWallet').onclick = () => activateTab('wallet');
+$('historyGoWallet').onclick = () => activateTab('wallet');
+$('netMainnet').onclick = () => switchNetwork('mainnet');
+$('netTestnet3').onclick = () => switchNetwork('testnet3');
+$('netTestnet4').onclick = () => switchNetwork('testnet4');
+
+$('generateBtn').onclick = () => {
+  try { wipeMemory(); secret = randomPrivateKeyBytes(); addresses = deriveAll(secret); renderWallet(); syncAll(); }
+  catch (e) { setWalletStatus(e.message, 'err'); }
+};
+$('toggleImportBtn').onclick = () => $('importBox').classList.toggle('hidden');
+$('cancelImportBtn').onclick = () => { $('privateInput').value = ''; $('importBox').classList.add('hidden'); };
+$('importBox').onsubmit = e => {
+  e.preventDefault();
+  const raw = $('privateInput').value; $('privateInput').value = '';
+  try { const k = parseKey(raw); wipeMemory(); secret = k; addresses = deriveAll(secret); $('importBox').classList.add('hidden'); renderWallet(); syncAll(); }
+  catch (err) { setWalletStatus(err.message, 'err'); }
+};
+$('refreshBtn').onclick = syncAll;
+$('refreshHistoryBtn').onclick = syncAll;
+$('refreshFeesBtn').onclick = fetchFees;
+$('lockBtn').onclick = () => { wipeMemory(); setWalletStatus('Wallet locked and private key wiped from page memory.'); };
+$('toggleSecretBtn').onclick = () => {
+  if (!secret) return;
+  secretVisible = !secretVisible;
+  $('secretBox').classList.toggle('hidden', !secretVisible);
+  $('toggleSecretBtn').textContent = secretVisible ? 'Hide Keys' : 'Reveal Keys';
+  if (secretVisible) {
+    $('wifVal').textContent = btc.WIF(NETWORKS[networkId].btcNetwork).encode(secret);
+    $('hexVal').textContent = hex.encode(secret);
+  } else { $('wifVal').textContent = ''; $('hexVal').textContent = ''; }
+};
+$('copyWifBtn').onclick = async () => { if (!secret) return; try { await navigator.clipboard.writeText(btc.WIF(NETWORKS[networkId].btcNetwork).encode(secret)); setWalletStatus('WIF copied to clipboard. Clear clipboard after backup.', 'ok'); } catch { setWalletStatus('Clipboard access denied.', 'err'); } };
+$('copyHexBtn').onclick = async () => { if (!secret) return; try { await navigator.clipboard.writeText(hex.encode(secret)); setWalletStatus('HEX key copied to clipboard. Clear clipboard after backup.', 'ok'); } catch { setWalletStatus('Clipboard access denied.', 'err'); } };
+$('receiveAmount').oninput = renderReceive;
+$('sendFrom').onchange = e => { sendFromType = e.target.value; sendMax = false; $('sendMaxBtn').textContent = 'Send Max'; $('sendAmount').disabled = false; $('sendAmount').value = ''; renderSendOptions(); };
+$('includeUnconfirmed').onchange = renderSendOptions;
+$('sendMaxBtn').onclick = () => {
+  sendMax = !sendMax;
+  $('sendMaxBtn').textContent = sendMax ? 'Sending Max (Fee Deducted)' : 'Send Max';
+  $('sendAmount').disabled = sendMax;
+  if (sendMax) renderSendOptions(); else $('sendAmount').value = '';
+};
+$('sendTo').oninput = () => {
+  const v = $('sendTo').value.trim(), el = $('recipientCheck');
+  if (!v) { el.textContent = ''; return; }
+  const c = validateRecipient(v);
+  el.textContent = c.valid ? `Valid ${c.type}` : c.error;
+  el.className = c.valid ? 'ok' : 'err';
+};
+$('customFeeInput').oninput = () => { const r = getSelectedFeeRate(); $('targetFeeLabel').textContent = r ? `Target: ${r} sat/vB` : ''; };
+
+$('sendForm').onsubmit = async e => {
+  e.preventDefault();
+  if (busy) return;
+  busy = true; $('reviewSendBtn').disabled = true; $('sendErr').classList.add('hidden'); $('sendSuccess').classList.add('hidden');
+  try {
+    const res = await prepareAndSign();
+    const net = NETWORKS[networkId], eff = (Number(res.fee) / res.tx.vsize).toFixed(2);
+    const list = document.createElement('div'); list.className = 'kv-list';
+    const addKv = (k, v) => {
+      const d = document.createElement('div'); d.className = 'kv';
+      const s1 = document.createElement('span'); s1.style.color = 'var(--muted)'; s1.textContent = k;
+      const s2 = document.createElement('span'); s2.className = 'mono tabular'; s2.style.cssText = 'word-break:break-all;text-align:right'; s2.textContent = v;
+      d.append(s1, s2); list.append(d);
+    };
+    addKv('Network', net.name);
+    addKv('Recipient', res.to);
+    addKv('Sending Amount', `${fmtBtc(res.sendAmt)} ${net.unit}`);
+    addKv('Exact Fee', `${fmtSats(res.fee)} sats (${eff} sat/vB · ${res.tx.vsize} vB)`);
+    addKv('Change', res.chg >= DUST ? `${fmtBtc(res.chg)} ${net.unit}` : 'None');
+    addKv('Inputs · RBF', `${res.inputs} UTXO(s) · BIP125 Enabled`);
+    addKv('TXID', res.tx.id);
+    openModal({
+      title: `Confirm ${net.shortName} Broadcast`,
+      desc: 'Review carefully. Confirmed Bitcoin transactions cannot be reversed.',
+      bodyNode: list,
+      confirmText: 'Broadcast Transaction',
+      onConfirm: async () => {
+        $('modalConfirm').disabled = true; $('modalConfirm').textContent = 'Broadcasting...';
+        try {
+          const txid = (await api('/tx', { method:'POST', headers:{ 'Content-Type':'text/plain' }, body:res.tx.hex })).trim();
+          closeModal();
+          const okBox = $('sendSuccess'); okBox.replaceChildren(); okBox.classList.remove('hidden');
+          const bTitle = document.createElement('strong'); bTitle.textContent = `Broadcast accepted (${net.name})`;
+          const bId = document.createElement('div'); bId.className = 'mono'; bId.style.cssText = 'margin-top:6px;word-break:break-all;font-size:12px'; bId.textContent = txid;
+          const bLink = document.createElement('a'); bLink.href = net.explorerTx + encodeURIComponent(txid); bLink.target = '_blank'; bLink.rel = 'noopener noreferrer'; bLink.style.cssText = 'display:inline-block;margin-top:8px;font-weight:600'; bLink.textContent = 'View on Explorer ↗';
+          okBox.append(bTitle, bId, bLink);
+          $('sendTo').value = ''; $('sendAmount').value = ''; $('sendAmount').disabled = false; sendMax = false; $('sendMaxBtn').textContent = 'Send Max';
+          await syncAll();
+        } catch (err) {
+          closeModal();
+          $('sendErr').textContent = err.message; $('sendErr').classList.remove('hidden');
+        }
+      }
+    });
+  } catch (err) {
+    $('sendErr').textContent = err.message; $('sendErr').classList.remove('hidden');
+  } finally { busy = false; $('reviewSendBtn').disabled = false; }
+};
+
+$('loadMoreHistoryBtn').onclick = async () => {
+  const entries = Object.entries(historyCursors);
+  if (!entries.length) return;
+  $('loadMoreHistoryBtn').disabled = true;
+  const nextCursors = {};
+  for (const [t, lastTxid] of entries) {
+    try {
+      const older = JSON.parse(await api(`/address/${encodeURIComponent(addresses[t])}/txs/chain/${encodeURIComponent(lastTxid)}`));
+      for (const tx of older) historyItems.push({ tx, type:t, address:addresses[t] });
+      if (older.length >= 25) {
+        const confs = older.filter(x => x.status?.confirmed);
+        if (confs.length) nextCursors[t] = confs[confs.length - 1].txid;
+      }
+    } catch {}
+  }
+  historyCursors = nextCursors;
+  $('loadMoreHistoryBtn').disabled = false;
+  renderHistory();
+};
+
+$('exitBtn').onclick = () => {
+  openModal({
+    title: 'Exit & Wipe Session?',
+    desc: 'Zeroes private keys in memory, clears all inputs/QR canvas/clipboard, clears accessible browser storage, and closes the page.',
+    confirmText: 'Wipe & Exit',
+    danger: true,
+    onConfirm: async () => {
+      wipeMemory();
+      document.querySelectorAll('canvas').forEach(c => { const ctx = c.getContext('2d'); if (ctx) ctx.clearRect(0,0,c.width,c.height); });
+      try { if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(''); } catch {}
+      try { document.cookie.split(';').forEach(c => { const n = c.split('=')[0].trim(); if (n) document.cookie = n + '=; Max-Age=0; path=/'; }); } catch {}
+      try { localStorage.clear(); sessionStorage.clear(); } catch {}
+      try { if (indexedDB.databases) { const dbs = await indexedDB.databases(); await Promise.all((dbs||[]).filter(d=>d.name).map(d => new Promise(r => { const q = indexedDB.deleteDatabase(d.name); q.onsuccess = q.onerror = q.onblocked = () => r(); }))); } } catch {}
+      try { if ('caches' in window) { const ns = await caches.keys(); await Promise.all(ns.map(n => caches.delete(n))); } } catch {}
+      try { if (navigator.serviceWorker) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } } catch {}
+      closeModal();
+      document.body.replaceChildren();
+      document.title = 'Session Wiped';
+      try { location.replace('about:blank'); } catch {}
+    }
+  });
+};
+
+window.addEventListener('pagehide', wipeMemory);
+renderNetwork(); renderWallet(); renderFeeTiers(); fetchFees();
+</script>
+</body>
+</html>

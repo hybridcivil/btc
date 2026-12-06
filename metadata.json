@@ -1,0 +1,6 @@
+{
+  "name": "Bitcoin Wallet Studio",
+  "description": "Non-custodial client-side Bitcoin wallet supporting Mainnet, Testnet3, and Testnet4 with zero storage, cookies, or cache.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

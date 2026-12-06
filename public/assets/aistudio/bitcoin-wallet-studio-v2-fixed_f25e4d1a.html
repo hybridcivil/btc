@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Bitcoin Wallet Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1220;--panel:#142238;--line:#2b405c;--muted:#9fb0c7;--orange:#f7931a;--green:#50d6a0;--red:#ff8c98}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 8% 0%,#1d304b 0,transparent 35%),var(--bg);color:#f4f7fb;font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{max-width:850px;margin:auto;padding:18px 14px 45px}.top{display:flex;align-items:center;gap:12px;margin:8px 0 18px}.logo{width:46px;height:46px;border-radius:14px;background:#302719;color:var(--orange);display:grid;place-items:center;font-size:29px;font-weight:800}.top h1{font-size:21px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.notice{border:1px solid #72572d;background:#302719;color:#f6d8a6;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.55;margin-bottom:13px}
+.tabs{display:flex;gap:7px;margin:12px 0;flex-wrap:wrap}.tab{flex:1;min-width:90px;background:#192a41;color:#d5dfed;border:1px solid var(--line);padding:11px 8px;border-radius:10px;font-weight:700}.tab.active{background:#3a2a17;color:#ffc36d;border-color:#966323}
+.panel{background:rgba(20,34,56,.97);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}.panel h2{font-size:17px;margin:0 0 8px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:5px 0 12px}
+label{display:block;color:#c4d0e0;font-size:13px;margin:12px 0 6px}input,textarea,select{width:100%;background:#0b1728;color:#fff;border:1px solid #354d6b;border-radius:10px;padding:12px;font:14px ui-monospace,monospace;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--orange)}textarea{min-height:78px;resize:vertical}
+button{border:0;border-radius:10px;padding:12px 14px;font-weight:750;background:var(--orange);color:#1b140b;cursor:pointer}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btnrow button{flex:1;min-width:120px}.secondary{background:#293d58;color:#eef4fb;border:1px solid #405a79}.danger{background:#52252e;color:#ffe1e4;border:1px solid #82404a}.hidden{display:none!important}
+.field{background:#0b1728;border:1px solid #293f5c;border-radius:10px;padding:11px;margin-top:9px;overflow-wrap:anywhere}.field .k{color:var(--orange);font-size:10px;font-weight:800;letter-spacing:.08em;margin-bottom:6px}.field .v{font:12px/1.55 ui-monospace,monospace;word-break:break-all;user-select:text}.field button{margin-top:8px;padding:8px 11px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{background:#0b1728;border:1px solid #293f5c;border-radius:10px;padding:11px}.stat .k{font-size:10px;color:var(--muted)}.stat .v{font-size:16px;font-weight:750;margin-top:5px;overflow-wrap:anywhere}.status{font-size:12px;color:var(--muted);margin-top:9px;min-height:18px}.ok{color:var(--green)}.err{color:var(--red)}
+.tx{border-top:1px solid #2b405c;padding:10px 0}.tx:first-child{border-top:0}.txid{font:11px ui-monospace,monospace;overflow-wrap:anywhere;color:#b8c9df}.txmeta{font-size:12px;color:var(--muted);margin-top:4px}.in{color:var(--green)}.out{color:#ffb5a0}.qrwrap{background:white;padding:10px;border-radius:10px;width:max-content;max-width:100%;margin:10px auto}.qrwrap canvas{max-width:100%;height:auto!important}.sectiontitle{display:flex;align-items:center;justify-content:space-between;gap:8px}.foot{color:var(--muted);font-size:11px;line-height:1.6;margin-top:18px}.foot a{color:#ffc36d}
+@media(max-width:520px){main{padding:14px 10px 35px}.panel{padding:13px}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main id="app">
+<header class="top"><div class="logo">₿</div><div><h1>Bitcoin Wallet Studio</h1><div class="sub">Non-custodial · Bitcoin Mainnet · Client-side signing</div></div></header>
+<div class="notice"><b>Security warning:</b> This is an experimental browser wallet, not an audited production wallet. Do not import a private key containing valuable BTC. Test with small amounts only after independent code review. The signing key is processed locally; public address lookups and signed transaction broadcasts use mempool.space. Never trust a public website with a high-value private key.</div>
+
+<div class="tabs">
+<button class="tab active" id="tabWallet">Wallet</button>
+<button class="tab" id="tabReceive">Receive</button>
+<button class="tab" id="tabSend">Send</button>
+<button class="tab" id="tabHistory">History</button>
+</div>
+
+<section class="panel" id="walletPanel">
+<h2>Generate or import</h2>
+<div class="btnrow"><button id="generateBtn">Generate new wallet</button><button id="showImport" class="secondary">Import private key</button></div>
+<div id="importBox" class="hidden">
+<label for="privateInput">Private key (compressed WIF or 64-character HEX)</label>
+<textarea id="privateInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste private key here"></textarea>
+<button id="importBtn">Import & load wallet</button>
+</div>
+<div id="walletInfo" class="hidden">
+<div class="field"><div class="k">ACTIVE WALLET</div><div class="v" id="activeType">Single private key · 3 address types</div></div>
+<div class="field"><div class="k">LEGACY ADDRESS</div><div class="v" id="legacyAddr"></div><button class="secondary copy" data-copy="legacyAddr">Copy</button></div>
+<div class="field"><div class="k">NATIVE SEGWIT ADDRESS</div><div class="v" id="segwitAddr"></div><button class="secondary copy" data-copy="segwitAddr">Copy</button></div>
+<div class="field"><div class="k">TAPROOT ADDRESS</div><div class="v" id="taprootAddr"></div><button class="secondary copy" data-copy="taprootAddr">Copy</button></div>
+<div class="field"><div class="k">PRIVATE KEY · WIF</div><div class="v" id="wifValue">Hidden</div><div class="btnrow"><button class="secondary" id="toggleWif">Show / hide</button><button class="secondary" id="copyWif">Copy WIF</button></div></div>
+<div class="btnrow"><button class="secondary" id="refreshAll">Refresh balance & history</button><button class="danger" id="lockBtn">Lock wallet</button></div>
+<div id="walletStatus" class="status" aria-live="polite"></div>
+<div id="balances"></div>
+</div>
+<div id="walletEmpty" class="hint">Generate a new key or import a compressed WIF / HEX key. Importing immediately loads balance and transaction history for its Legacy, SegWit and Taproot addresses.</div>
+</section>
+
+<section class="panel hidden" id="receivePanel">
+<h2>Receive Bitcoin</h2><p class="hint">Choose which address type to share. Only share the public address or QR code.</p>
+<label for="receiveType">Address type</label><select id="receiveType"><option value="segwit">Native SegWit (bc1q)</option><option value="taproot">Taproot (bc1p)</option><option value="legacy">Legacy (1)</option></select>
+<div id="receiveAddress" class="field"><div class="k">RECEIVING ADDRESS</div><div class="v">Unlock or generate a wallet first.</div></div>
+<div class="qrwrap hidden" id="qrWrap"><canvas id="qrCanvas"></canvas></div>
+<div class="btnrow"><button id="copyReceive" class="secondary">Copy address</button><button id="refreshReceive" class="secondary">Refresh QR</button></div>
+<div id="receiveStatus" class="status"></div>
+</section>
+
+<section class="panel hidden" id="sendPanel">
+<h2>Send Bitcoin</h2>
+<p class="hint">Builds and signs the transaction in this browser. Review recipient, amount and fee carefully before confirming. Only supported single-key compressed Legacy, Native SegWit and Taproot UTXOs are handled.</p>
+<label for="sendFrom">Spend from address type</label><select id="sendFrom"><option value="segwit">Native SegWit (bc1q)</option><option value="taproot">Taproot (bc1p)</option><option value="legacy">Legacy (1)</option></select>
+<label for="sendTo">Recipient Bitcoin address</label><input id="sendTo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="bc1q… / bc1p… / 1… / 3…">
+<label for="sendAmount">Amount (BTC)</label><input id="sendAmount" inputmode="decimal" placeholder="0.00010000">
+<label for="feeRate">Fee rate (sat/vB)</label><input id="feeRate" inputmode="decimal" placeholder="Auto recommended fee">
+<div class="hint" id="feeHint">Leave fee rate blank to fetch the current recommended rate.</div>
+<button id="sendBtn">Review, sign & send</button>
+<div id="sendStatus" class="status" aria-live="polite"></div>
+<div id="sendResult"></div>
+</section>
+
+<section class="panel hidden" id="historyPanel">
+<div class="sectiontitle"><h2>Transaction history</h2><button class="secondary" id="refreshHistory">Refresh</button></div>
+<p class="hint">History is loaded from the public address API. The provider can see the addresses queried. The API normally returns recent transactions first; older history may require pagination.</p>
+<div id="historyContent" class="hint">Import or generate a wallet to load transaction history.</div>
+</section>
+
+<div class="btnrow"><button class="danger" id="exitBtn">EXIT & WIPE PAGE</button></div>
+<div class="foot">
+<b>Privacy limits:</b> This page intentionally does not write wallet data to cookies, localStorage, sessionStorage, IndexedDB or a database. It cannot guarantee secure erasure of JavaScript memory, clear browser-wide HTTP cache, delete HttpOnly cookies, or erase CDN/GitHub Pages caches. Browser cache-control metadata is only a request, not a guarantee. Exit attempts to clear same-origin accessible storage, unregister service workers, clear accessible Cache Storage and clipboard, then navigates to a blank page. Balance/history queries send public addresses to mempool.space. Transaction broadcast sends the fully signed raw transaction, never the private key. Cryptographic library and QR renderer are loaded from pinned public CDNs; audit and self-host these dependencies before production use.
+</div>
+</main>
+
+<script type="module">
+import * as btc from 'https://esm.sh/@scure/btc-signer@1.5.0';
+import { randomPrivateKeyBytes, pubECDSA, pubSchnorr } from 'https://esm.sh/@scure/btc-signer@1.5.0/utils';
+import { hex } from 'https://esm.sh/@scure/base@1.2.4';
+
+const API='https://mempool.space/api';
+const $=id=>document.getElementById(id);
+let secret=null, addresses=null, isWifVisible=false, busy=false;
+const types=['legacy','segwit','taproot'];
+const addressNames={legacy:'Legacy',segwit:'Native SegWit',taproot:'Taproot'};
+function status(id,msg,kind=''){const e=$(id);e.textContent=msg;e.className='status '+kind;}
+function toHex(b){return hex.encode(b);}
+function parseBtc(s){
+  if(!/^(?:0|[1-9]\d*)(?:\.\d{1,8})?$/.test(s.trim())) throw Error('Enter a valid BTC amount with up to 8 decimal places.');
+  const [a,b='']=s.trim().split('.');
+  return BigInt(a)*100000000n+BigInt((b+'00000000').slice(0,8));
+}
+function fmt(sats){const n=BigInt(sats);return (n/100000000n).toString()+'.'+(n%100000000n).toString().padStart(8,'0');}
+function derive(k){
+ return {
+  legacy:btc.getAddress('pkh',k),
+  segwit:btc.getAddress('wpkh',k),
+  taproot:btc.getAddress('tr',k)
+ };
+}
+function parseKey(s){
+ const v=s.trim();
+ if(/^[0-9a-fA-F]{64}$/.test(v)) return hex.decode(v);
+ try {const k=btc.WIF().decode(v);if(!(k instanceof Uint8Array)||k.length!==32)throw Error();return k;}
+ catch {throw Error('Invalid key. Use compressed mainnet WIF or exactly 64 HEX characters.');}
+}
+function showWallet(){
+ $('walletInfo').classList.remove('hidden');$('walletEmpty').classList.add('hidden');
+ $('legacyAddr').textContent=addresses.legacy;$('segwitAddr').textContent=addresses.segwit;$('taprootAddr').textContent=addresses.taproot;
+ $('wifValue').textContent='Hidden';isWifVisible=false;
+ $('balances').replaceChildren();
+ updateReceive();status('walletStatus','Wallet loaded in page memory. Loading balances and history…');
+ loadAll();
+}
+function wipeWallet(){
+ if(secret) secret.fill(0);
+ secret=null;addresses=null;isWifVisible=false;
+ $('walletInfo').classList.add('hidden');$('walletEmpty').classList.remove('hidden');
+ $('wifValue').textContent='Hidden';$('balances').replaceChildren();$('historyContent').textContent='Wallet locked. No wallet history remains displayed.';
+ $('receiveAddress').innerHTML='<div class="k">RECEIVING ADDRESS</div><div class="v">Unlock or generate a wallet first.</div>';
+ $('qrWrap').classList.add('hidden');$('privateInput').value='';$('importBox').classList.add('hidden');
+ $('sendTo').value='';$('sendAmount').value='';$('feeRate').value='';
+ status('walletStatus','Wallet locked; page references cleared.');
+}
+async function api(path,opts={}){
+ const r=await fetch(API+path,{...opts,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',headers:{...(opts.headers||{})}});
+ const t=await r.text();if(!r.ok)throw Error('mempool.space HTTP '+r.status+(t?': '+t.slice(0,160):''));
+ return t;
+}
+async function getAddressInfo(addr){
+ const d=JSON.parse(await api('/address/'+encodeURIComponent(addr)));
+ const confirmed=BigInt(d.chain_stats.funded_txo_sum-d.chain_stats.spent_txo_sum);
+ const pending=BigInt(d.mempool_stats.funded_txo_sum-d.mempool_stats.spent_txo_sum);
+ return {confirmed,pending,total:confirmed+pending,txs:d.chain_stats.tx_count+d.mempool_stats.tx_count};
+}
+function statCard(title,value){const d=document.createElement('div');d.className='stat';const a=document.createElement('div');a.className='k';a.textContent=title;const b=document.createElement('div');b.className='v';b.textContent=value;d.append(a,b);return d;}
+async function loadAll(){
+ if(!addresses)return;
+ const bal=$('balances');bal.replaceChildren();
+ const hist=$('historyContent');hist.replaceChildren();
+ const allHistory=[];
+ for(const type of types){
+  const section=document.createElement('div');section.className='panel';
+  const h=document.createElement('h3');h.textContent=addressNames[type]+' · '+addresses[type];h.style.cssText='font-size:12px;overflow-wrap:anywhere;margin:0 0 10px';
+  section.append(h);const grid=document.createElement('div');grid.className='grid';section.append(grid);bal.append(section);
+  try{
+   const b=await getAddressInfo(addresses[type]);
+   grid.append(statCard('TOTAL BTC',fmt(b.total)),statCard('CONFIRMED BTC',fmt(b.confirmed)),statCard('UNCONFIRMED BTC',fmt(b.pending)),statCard('TX COUNT',String(b.txs)));
+  }catch(e){const x=document.createElement('p');x.className='status err';x.textContent='Balance error: '+e.message;section.append(x);}
+  try{
+   const txs=JSON.parse(await api('/address/'+encodeURIComponent(addresses[type])+'/txs'));
+   allHistory.push(...txs.map(tx=>({tx,type,address:addresses[type]})));
+  }catch(e){const x=document.createElement('p');x.className='status err';x.textContent='History error: '+e.message;section.append(x);}
+ }
+ renderHistory(allHistory);
+ status('walletStatus','Balance and recent transaction history loaded.','ok');
+}
+function renderHistory(items){
+ const host=$('historyContent');host.replaceChildren();
+ const seen=new Set();const unique=items.filter(x=>{if(seen.has(x.tx.txid))return false;seen.add(x.tx.txid);return true;});
+ unique.sort((a,b)=>(b.tx.status.block_time||0)-(a.tx.status.block_time||0));
+ if(!unique.length){host.textContent='No transactions found for these three addresses, or the history provider is unavailable.';return;}
+ for(const item of unique){
+  const tx=item.tx, addr=item.address;
+  let received=0n,sent=0n;
+  for(const v of (tx.vout||[]))if(v.scriptpubkey_address===addr)received+=BigInt(v.value);
+  for(const i of (tx.vin||[]))if(i.prevout?.scriptpubkey_address===addr)sent+=BigInt(i.prevout.value);
+  const net=received-sent;
+  const row=document.createElement('div');row.className='tx';
+  const direction=document.createElement('b');direction.className=net>=0n?'in':'out';direction.textContent=net>0n?'Received':net<0n?'Sent':'Self / no net change';
+  const amount=document.createElement('span');amount.textContent=' · '+(net<0n?'-':'+')+fmt(net<0n?-net:net)+' BTC';
+  const id=document.createElement('div');id.className='txid';id.textContent=tx.txid;
+  const meta=document.createElement('div');meta.className='txmeta';meta.textContent=(tx.status.confirmed?'Confirmed':'Unconfirmed')+(tx.status.block_time?' · '+new Date(tx.status.block_time*1000).toLocaleString():'')+' · '+addressNames[item.type];
+  const link=document.createElement('a');link.href='https://mempool.space/tx/'+tx.txid;link.target='_blank';link.rel='noopener noreferrer';link.textContent='View transaction';link.style.cssText='color:#ffc36d;font-size:12px';
+  row.append(direction,amount,id,meta,link);host.append(row);
+ }
+}
+function activeAddress(type){return addresses?.[type]||'';}
+async function updateReceive(){
+ const type=$('receiveType').value,addr=activeAddress(type);
+ const box=$('receiveAddress');box.replaceChildren();
+ const k=document.createElement('div');k.className='k';k.textContent='RECEIVING ADDRESS · '+addressNames[type].toUpperCase();
+ const v=document.createElement('div');v.className='v';v.textContent=addr||'Unlock or generate a wallet first.';
+ box.append(k,v);$('qrWrap').classList.toggle('hidden',!addr);
+ if(addr) drawQR(addr);
+}
+async function drawQR(value){
+ try{
+  const mod=await import('https://esm.sh/qrcode@1.5.4');
+  const QR=mod.default;
+  await QR.toCanvas($('qrCanvas'),value,{width:210,margin:1,errorCorrectionLevel:'M'});
+ }catch(e){$('qrWrap').classList.add('hidden');status('receiveStatus','QR renderer unavailable. Copy the address instead.','err');}
+}
+async function copyText(v){try{await navigator.clipboard.writeText(v);return true;}catch{return false;}}
+$('generateBtn').addEventListener('click',()=>{
+ try{wipeWallet();secret=randomPrivateKeyBytes();addresses=derive(secret);showWallet();}
+ catch(e){status('walletStatus','Generation failed: '+e.message,'err');}
+});
+$('showImport').addEventListener('click',()=>$('importBox').classList.toggle('hidden'));
+$('importBtn').addEventListener('click',()=>{
+ const rawKey=$('privateInput').value;
+ try{
+  // Preserve the key before wipeWallet() clears the import textarea.
+  const parsedKey=parseKey(rawKey);
+  wipeWallet();
+  secret=parsedKey;
+  addresses=derive(secret);
+  $('privateInput').value='';
+  $('importBox').classList.add('hidden');
+  showWallet();
+ } catch(e){
+  $('privateInput').value='';
+  status('walletStatus',e.message,'err');
+ }
+});
+$('toggleWif').addEventListener('click',()=>{
+ if(!secret)return;isWifVisible=!isWifVisible;
+ $('wifValue').textContent=isWifVisible?btc.WIF().encode(secret):'Hidden';
+});
+$('copyWif').addEventListener('click',async()=>{
+ if(!secret)return;const ok=await copyText(btc.WIF().encode(secret));status('walletStatus',ok?'WIF copied. Clear clipboard manually when finished.':'Clipboard access denied.',ok?'ok':'err');
+});
+$('lockBtn').addEventListener('click',wipeWallet);
+$('refreshAll').addEventListener('click',loadAll);
+$('refreshHistory').addEventListener('click',loadAll);
+$('receiveType').addEventListener('change',updateReceive);
+$('refreshReceive').addEventListener('click',updateReceive);
+$('copyReceive').addEventListener('click',async()=>{
+ const a=activeAddress($('receiveType').value);if(!a){status('receiveStatus','Load a wallet first.','err');return;}
+ status('receiveStatus',await copyText(a)?'Address copied.':'Clipboard access denied.', 'ok');
+});
+$('tabWallet').addEventListener('click',()=>activate('wallet'));
+$('tabReceive').addEventListener('click',()=>activate('receive'));
+$('tabSend').addEventListener('click',()=>activate('send'));
+$('tabHistory').addEventListener('click',()=>activate('history'));
+function activate(name){
+ for(const n of ['wallet','receive','send','history']){
+  $('tab'+n[0].toUpperCase()+n.slice(1)).classList.toggle('active',n===name);
+  $(n+'Panel').classList.toggle('hidden',n!==name);
+ }
+ if(name==='receive')updateReceive();
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-copy]');if(!b)return;
+ const v=$(b.dataset.copy)?.textContent||'';status('walletStatus',await copyText(v)?'Address copied.':'Clipboard access denied.', 'ok');
+});
+
+function addressOutputVbytes(addr){
+ if(addr.startsWith('bc1p'))return 43;
+ if(addr.startsWith('bc1q'))return 31;
+ return 34;
+}
+async function sendBitcoin(){
+ if(!secret||!addresses)throw Error('Generate or import a wallet first.');
+ const type=$('sendFrom').value,from=addresses[type],to=$('sendTo').value.trim();
+ const amount=parseBtc($('sendAmount').value);
+ if(amount<=0n)throw Error('Amount must be greater than zero.');
+ if(amount<546n)throw Error('Amount is below the conservative dust threshold (546 sats).');
+ const rateText=$('feeRate').value.trim();
+ let feeRate;
+ if(rateText){feeRate=Number(rateText);if(!Number.isFinite(feeRate)||feeRate<=0||feeRate>1000)throw Error('Fee rate must be between 0 and 1000 sat/vB.');}
+ else{const fees=JSON.parse(await api('/v1/fees/recommended'));feeRate=Number(fees.halfHourFee||fees.hourFee||fees.fastestFee);$('feeRate').value=String(feeRate);}
+ if(!Number.isFinite(feeRate)||feeRate<=0)throw Error('Could not obtain a valid fee rate.');
+ const utxos=JSON.parse(await api('/address/'+encodeURIComponent(from)+'/utxo'));
+ if(!utxos.length)throw Error('No spendable UTXOs found for '+addressNames[type]+'.');
+ const spendable=utxos.filter(u=>!u.status?.confirmed?false:true);
+ if(!spendable.length)throw Error('No confirmed UTXOs found. Unconfirmed outputs are excluded for safety.');
+ let total=spendable.reduce((n,u)=>n+BigInt(u.value),0n);
+ const inputVbytes=type==='legacy'?148:type==='taproot'?58:68;
+ const outputVbytes=addressOutputVbytes(to);
+ const changeVbytes=addressOutputVbytes(from);
+ const estimatedVbytes=10+spendable.length*inputVbytes+outputVbytes+changeVbytes;
+ const fee=BigInt(Math.ceil(estimatedVbytes*feeRate));
+ let change=total-amount-fee;
+ if(change<0n)throw Error('Insufficient confirmed funds. Available: '+fmt(total)+' BTC; amount + estimated fee exceeds this.');
+ const includeChange=change>=546n;
+ const actualFee=includeChange?fee:total-amount;
+ if(actualFee<0n)throw Error('Insufficient funds.');
+ const summary='Send '+fmt(amount)+' BTC to '+to+'\\nFrom: '+from+'\\nEstimated fee: '+fmt(actualFee)+' BTC ('+Math.ceil(Number(actualFee)/Math.max(estimatedVbytes,1))+' sat/vB)\\n'+(includeChange?'Change: '+fmt(change)+' BTC':'Dust change will be added to fee')+'\\n\\nContinue to sign and broadcast?';
+ if(!confirm(summary))return;
+ const tx=new btc.Transaction();
+ const pub=pubECDSA(secret,true);
+ for(const u of spendable){
+  if(type==='segwit'){
+   const pay=btc.p2wpkh(pub);
+   tx.addInput({txid:u.txid,index:u.vout,witnessUtxo:{amount:BigInt(u.value),script:pay.script}});
+  }else if(type==='taproot'){
+   const pay=btc.p2tr(pubSchnorr(secret));
+   tx.addInput({...pay,txid:u.txid,index:u.vout,witnessUtxo:{amount:BigInt(u.value),script:pay.script}});
+  }else{
+   const raw=await api('/tx/'+u.txid+'/hex');
+   tx.addInput({txid:u.txid,index:u.vout,nonWitnessUtxo:hex.decode(raw.trim())});
+  }
+ }
+ tx.addOutputAddress(to,amount);
+ if(includeChange)tx.addOutputAddress(from,change);
+ tx.sign(secret);tx.finalize();
+ const rawHex=tx.hex;
+ const txid=await api('/tx',{method:'POST',headers:{'Content-Type':'text/plain'},body:rawHex});
+ const result=$('sendResult');result.replaceChildren();
+ const p=document.createElement('p');p.className='ok';p.textContent='Transaction broadcast accepted by mempool.space.';
+ const a=document.createElement('a');a.href='https://mempool.space/tx/'+txid.trim();a.target='_blank';a.rel='noopener noreferrer';a.textContent='View transaction';a.style.color='#ffc36d';
+ const id=document.createElement('div');id.className='txid';id.textContent=txid.trim();
+ result.append(p,id,a);
+ status('sendStatus','Broadcast complete. Wait for network confirmation.','ok');
+ await loadAll();
+}
+$('sendBtn').addEventListener('click',async()=>{
+ if(busy)return;busy=true;$('sendBtn').disabled=true;status('sendStatus','Preparing transaction…');
+ try{await sendBitcoin();}catch(e){status('sendStatus',e.message,'err');}
+ finally{busy=false;$('sendBtn').disabled=false;}
+});
+
+async function exitAndWipe(){
+ if(!confirm('Exit now? This clears visible wallet data and attempts to clear storage accessible to this page. Browser-wide cache and HttpOnly cookies cannot be cleared by a webpage.'))return;
+ try{if(secret)secret.fill(0);}catch{}
+ secret=null;addresses=null;isWifVisible=false;
+ document.querySelectorAll('input,textarea').forEach(x=>x.value='');
+ document.querySelectorAll('canvas').forEach(c=>{const x=c.getContext('2d');if(x)x.clearRect(0,0,c.width,c.height);});
+ try{document.cookie.split(';').forEach(c=>{const n=c.split('=')[0].trim();if(n)document.cookie=n+'=; Max-Age=0; path=/';});}catch{}
+ try{localStorage.clear();sessionStorage.clear();}catch{}
+ try{if(indexedDB.databases){const dbs=await indexedDB.databases();await Promise.all((dbs||[]).filter(x=>x.name).map(x=>new Promise(resolve=>{const r=indexedDB.deleteDatabase(x.name);r.onsuccess=r.onerror=r.onblocked=()=>resolve();})));}}catch{}
+ try{if('caches'in window){const names=await caches.keys();await Promise.all(names.map(n=>caches.delete(n)));}}catch{}
+ try{if(navigator.serviceWorker){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()));}}catch{}
+ try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText('');}catch{}
+ document.body.replaceChildren();
+ document.title='Closed';
+ location.replace('about:blank');
+}
+$('exitBtn').addEventListener('click',exitAndWipe);
+window.addEventListener('pagehide',()=>{if(secret)secret.fill(0);secret=null;addresses=null;});
+</script>
+</body>
+</html>
