@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, ExternalLink, LogOut } from 'lucide-react';
 import { ConfirmModal } from './components/ConfirmModal';
 import { HistoryPanel, type HistoryItem } from './components/HistoryPanel';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { ReceivePanel } from './components/ReceivePanel';
 import { SendPanel } from './components/SendPanel';
 import { WalletPanel } from './components/WalletPanel';
@@ -232,7 +234,7 @@ export default function App() {
 
   const handleDownloadStandalone = async () => {
     try {
-      const response = await fetch('/bitcoin-wallet-studio.html', {
+      const response = await fetch('./bitcoin-wallet-studio.html', {
         cache: 'no-store',
         credentials: 'omit',
       });
@@ -406,14 +408,17 @@ export default function App() {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleDownloadStandalone}
-            className="inline-flex min-h-[38px] items-center gap-1.5 self-start rounded-lg border border-[#2D3B4E] bg-[#182030] px-3.5 py-1.5 text-xs font-medium text-[#E2E8F0] transition-colors hover:bg-[#222D42] whitespace-nowrap shrink-0"
-          >
-            <Download className="h-3.5 w-3.5 text-[#F7931A]" />
-            <span>Download Standalone HTML</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            <PWAInstallButton />
+            <button
+              type="button"
+              onClick={handleDownloadStandalone}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#2D3B4E] bg-[#182030] px-3.5 py-1.5 text-xs font-medium text-[#E2E8F0] transition-colors hover:bg-[#222D42] whitespace-nowrap shrink-0"
+            >
+              <Download className="h-3.5 w-3.5 text-[#F7931A]" />
+              <span>Download Standalone HTML</span>
+            </button>
+          </div>
         </div>
 
         <div
@@ -521,6 +526,7 @@ export default function App() {
         onConfirm={handleConfirmExitAndWipe}
         onCancel={() => setShowExitModal(false)}
       />
+      <OfflineIndicator />
     </div>
   );
 }
